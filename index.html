@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEGIS: a security launch check for apps built with AI</title>
+<meta name="description" content="A read-only security launch check for apps built with Lovable, Bolt, v0, Replit, Cursor and Supabase. You sign the scope, AEGIS tests only that, and you get a plain-English report with the fixes in 72 hours.">
+<meta property="og:title" content="AEGIS: find the leak before your users do">
+<meta property="og:description" content="Read-only, authorization first, a plain-English report in 72 hours. First 3 founding checks are free.">
+<meta property="og:image" content="assets/poster-demo.jpg">
+<meta name="theme-color" content="#ECEEE6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 6v9c0 7.5 5.1 13.2 12 15 6.9-1.8 12-7.5 12-15V6z' fill='%231B2433'/%3E%3Cpath d='m10.5 16 4 4 7-8' fill='none' stroke='%23ECEEE6' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="#top" aria-label="AEGIS home">AEGIS</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#findings">What leaks</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#leak-test">Leak Test</a></li>
+        <li><a href="#price">Price</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-small" href="#book">Book a free check</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <h1 class="hero-title">
+        <span class="line"><span>Find the leak</span></span>
+        <span class="line"><span>before your</span></span>
+        <span class="line"><span>users do.</span></span>
+      </h1>
+      <div class="hero-foot">
+        <p class="lede">A read-only security launch check for apps built with Lovable, Bolt, v0, Replit or Cursor on Supabase. You sign what may be tested. AEGIS tests only that. In 72 hours you get a plain-English report with the evidence and the fix for every finding.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#book">Book a free launch check</a>
+          <a class="text-link" href="#leak-test">Run the free Leak Test yourself</a>
+          <p class="fine">The first 3 founding checks are free in exchange for an honest review. After that, $149.</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="exhibit exhibit-hero">
+      <div class="wrap">
+        <div class="exhibit-frame">
+          <video id="hero-video" src="aegis-demo.mp4" poster="assets/poster-demo.jpg" muted loop playsinline preload="metadata" aria-describedby="hero-caption"></video>
+          <button class="video-toggle" type="button" data-target="hero-video" aria-pressed="false">Pause</button>
+        </div>
+        <figcaption class="exhibit-tag" id="hero-caption">
+          <span class="tag-name">Exhibit A</span>
+          <span class="tag-text">A full check, start to finish: signed scope, map, blocked writes, independent replay, report. Illustrated replay against OWASP Juice Shop, a deliberately vulnerable test app. Tool internals redacted.</span>
+          <code class="hash" title="SHA-256 of this video file">sha256 b0674628…7684e5</code>
+        </figcaption>
+      </div>
+    </figure>
+  </section>
+
+  <!-- FINDINGS -->
+  <section class="section" id="findings" aria-labelledby="findings-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="findings-title">What usually leaks in apps built fast</h2>
+        <p>The AI builder made the screens right. These leaks live one layer down, in what the API answers when someone asks directly. Three patterns AEGIS finds again and again:</p>
+      </div>
+
+      <ol class="findings">
+        <li class="finding">
+          <figure class="finding-media">
+            <video src="loop-access.mp4" poster="assets/poster-access.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Replay: tenant B requests tenant A's project files and gets them"></video>
+            <figcaption><code class="hash">sha256 b7f6ef67…f96225</code></figcaption>
+          </figure>
+          <div class="finding-body">
+            <p class="finding-id"><span>F-01</span> Access</p>
+            <h3>One customer can read another customer's data</h3>
+            <p>Signed in as customer B, a request for customer A's project ID returned A's 14 files. The interface never shows that button. The API answers anyway.</p>
+            <p class="fix"><strong>The fix:</strong> check ownership on the server for every object, not just in the interface. On Supabase, that's a row-level security policy.</p>
+          </div>
+        </li>
+        <li class="finding">
+          <figure class="finding-media">
+            <video src="loop-exposure.mp4" poster="assets/poster-exposure.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Replay: the team members API returns emails, Stripe IDs, roles and login IPs"></video>
+            <figcaption><code class="hash">sha256 2f8c97cf…6c86</code></figcaption>
+          </figure>
+          <div class="finding-body">
+            <p class="finding-id"><span>F-02</span> Exposure</p>
+            <h3>The API says more than the screen</h3>
+            <p>The team page shows names and avatars. The API behind it also sends every member's email, Stripe customer ID, internal role and last login IP.</p>
+            <p class="fix"><strong>The fix:</strong> select only the fields the screen needs, on the server.</p>
+          </div>
+        </li>
+        <li class="finding">
+          <figure class="finding-media">
+            <video src="loop-logic.mp4" poster="assets/poster-logic.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Replay: a free account exports 2,481 rows from a paid-only endpoint"></video>
+            <figcaption><code class="hash">sha256 84488903…bc1c43</code></figcaption>
+          </figure>
+          <div class="finding-body">
+            <p class="finding-id"><span>F-03</span> Logic</p>
+            <h3>Paid features answer free accounts</h3>
+            <p>The export button is hidden on the free plan. The export endpoint isn't: it returned 2,481 rows to a free account.</p>
+            <p class="fix"><strong>The fix:</strong> check the plan inside the endpoint itself, not only in the interface.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="note">These are illustrated replays of real patterns, not customer data. In a real check, a second, independent validator replays every candidate finding. Only what reproduces gets called confirmed.</p>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-title">How a check works</h2>
+        <p>Security testing without permission is an attack. So nothing starts until you've signed for it.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>You sign the scope</h3>
+          <p>A short manifest lists exactly which domains, test accounts, request types and hours may be tested, and how fast. You sign it. Anything outside it is blocked by the tool itself, not by good intentions.</p>
+        </li>
+        <li>
+          <h3>AEGIS maps your app</h3>
+          <p>Endpoints, objects, accounts, and every place where one user's data could reach another.</p>
+        </li>
+        <li>
+          <h3>Read-only tests with two accounts</h3>
+          <p>Requests that would write or delete never leave the machine. Each candidate finding is replayed by a second validator, and only reproducible ones count.</p>
+        </li>
+        <li>
+          <h3>Your report in 72 hours</h3>
+          <p>Plain English, ordered by what to fix first: the exact request, the evidence and the fix. Plus a tamper-evident log of every request that was sent. Reviewed and signed by Alae, the engineer who built AEGIS, who answers your questions by email, or on a call if one would help.</p>
+        </li>
+      </ol>
+
+      <div class="never">
+        <h3>What AEGIS will never do</h3>
+        <ul>
+          <li>Write, change or delete your data.</li>
+          <li>Touch anything you didn't sign for.</li>
+          <li>Flood your app or try to take it down.</li>
+          <li>Phish or trick your team.</li>
+          <li>Call your app "100% secure". Nobody honestly can.</li>
+          <li>Name your app in public. Case studies are anonymized, and only with your OK.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEAK TEST -->
+  <section class="section" id="leak-test" aria-labelledby="leak-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="leak-title">The Leak Test: 7 checks you can run in 15 minutes</h2>
+        <p>Free, and done by you. Run these <strong>only on an app you own</strong>. Mark each result as you go and you'll get a summary at the end.</p>
+      </div>
+
+      <form class="leak-test" id="leak-form" aria-describedby="leak-summary">
+        <!-- check 1 -->
+        <details class="check" open>
+          <summary><span class="check-num">1</span> Can a logged-out visitor read your database?</summary>
+          <div class="check-body">
+            <p>Open your app, then DevTools → Network. Find a request to <code>&lt;project&gt;.supabase.co/rest/v1/</code> and copy its <code>apikey</code> header. It starts with <code>eyJ</code> or <code>sb_publishable_</code>. That's your public key, and it's meant to be public. Then try a table that holds user data:</p>
+            <div class="code"><pre><code>curl 'https://&lt;project&gt;.supabase.co/rest/v1/&lt;table&gt;?select=*&amp;limit=1' \
+  -H 'apikey: &lt;public key&gt;' \
+  -H 'Authorization: Bearer &lt;public key&gt;'</code></pre><button type="button" class="copy">Copy</button></div>
+            <p><strong>Leaked if</strong> a row comes back. <strong>Fix:</strong> turn on row-level security for every table in the public schema, then add policies such as <code>auth.uid() = user_id</code>.</p>
+            <fieldset class="result"><legend>Your result</legend>
+              <label><input type="radio" name="c1" value="clean"> Clean</label>
+              <label><input type="radio" name="c1" value="leaked"> Leaked</label>
+              <label><input type="radio" name="c1" value="unsure"> Not sure</label>
+            </fieldset>
+          </div>
+        </details>
+        <!-- check 2 -->
+        <details class="check">
+          <summary><span class="check-num">2</span> Is a secret key sitting in your JavaScript?</summary>
+          <div class="check-body">
+            <p>In DevTools → Sources, search your built JS files for <code>sk_live_</code>, <code>sk-</code>, <code>sb_secret_</code>, <code>secret</code>, and long tokens starting with <code>eyJ</code>. Decode the middle part of each token on your own machine:</p>
+            <div class="code"><pre><code>echo '&lt;middle part of the token&gt;' | tr '_-' '/+' | base64 -d</code></pre><button type="button" class="copy">Copy</button></div>
+            <p><strong>Leaked if</strong> you see <code>"role":"service_role"</code>, a <code>sb_secret_</code> key, or any other server-only key. That key skips every security rule you have. <strong>Fix:</strong> move it to a server or edge function, then rotate it, because it has already been public.</p>
+            <fieldset class="result"><legend>Your result</legend>
+              <label><input type="radio" name="c2" value="clean"> Clean</label>
+              <label><input type="radio" name="c2" value="leaked"> Leaked</label>
+              <label><input type="radio" name="c2" value="unsure"> Not sure</label>
+            </fieldset>
+          </div>
+        </details>
+        <!-- check 3 -->
+        <details class="check">
+          <summary><span class="check-num">3</span> Can user B open user A's things by changing an ID?</summary>
+          <div class="check-body">
+            <p>Create two accounts, A and B. As A, open something you own and note its ID in the URL or in the API request. Sign in as B and request that same ID.</p>
+            <p><strong>Leaked if</strong> B sees A's data. <strong>Fix:</strong> check ownership on the server for every read and write, with a row-level security policy or a check in your API route.</p>
+            <fieldset class="result"><legend>Your result</legend>
+              <label><input type="radio" name="c3" value="clean"> Clean</label>
+              <label><input type="radio" name="c3" value="leaked"> Leaked</label>
+              <label><input type="radio" name="c3" value="unsure"> Not sure</label>
+            </fieldset>
+          </div>
+        </details>
+        <!-- check 4 -->
+        <details class="check">
+          <summary><span class="check-num">4</span> Do admin pages load when you're logged out?</summary>
+          <div class="check-body">
+            <p>Log out. Open <code>/admin</code>, <code>/dashboard</code> and any admin API routes you know, directly in the address bar.</p>
+            <p><strong>Leaked if</strong> the page or its data loads. <strong>Fix:</strong> protect these routes on the server or in middleware. Hiding the link isn't access control.</p>
+            <fieldset class="result"><legend>Your result</legend>
+              <label><input type="radio" name="c4" value="clean"> Clean</label>
+              <label><input type="radio" name="c4" value="leaked"> Leaked</label>
+              <label><input type="radio" name="c4" value="unsure"> Not sure</label>
+            </fieldset>
+          </div>
+        </details>
+        <!-- check 5 -->
+        <details class="check">
+          <summary><span class="check-num">5</span> Can anyone see your users' uploaded files?</summary>
+          <div class="check-body">
+            <p>If you use Supabase Storage, first open Storage in your dashboard. Any bucket marked <strong>Public</strong> lets anyone download a file whose URL they have or can guess, whatever your policies say. Then, logged out, try to list a private bucket:</p>
+            <div class="code"><pre><code>curl -X POST 'https://&lt;project&gt;.supabase.co/storage/v1/object/list/&lt;bucket&gt;' \
+  -H 'apikey: &lt;public key&gt;' -H 'Authorization: Bearer &lt;public key&gt;' \
+  -H 'Content-Type: application/json' -d '{"prefix":""}'</code></pre><button type="button" class="copy">Copy</button></div>
+            <p><strong>Leaked if</strong> a public bucket holds private files, or the list shows other users' files. An empty list from a public bucket does not mean it's safe. <strong>Fix:</strong> keep private files in private buckets, add storage policies, and serve files through signed URLs.</p>
+            <fieldset class="result"><legend>Your result</legend>
+              <label><input type="radio" name="c5" value="clean"> Clean</label>
+              <label><input type="radio" name="c5" value="leaked"> Leaked</label>
+              <label><input type="radio" name="c5" value="unsure"> Not sure</label>
+            </fieldset>
+          </div>
+        </details>
+        <!-- check 6 -->
+        <details class="check">
+          <summary><span class="check-num">6</span> Are the basic security headers set?</summary>
+          <div class="check-body">
+            <div class="code"><pre><code>curl -sI https://yourapp.com</code></pre><button type="button" class="copy">Copy</button></div>
+            <p><strong>Weak if</strong> any of these are missing: <code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code>, <code>X-Content-Type-Options</code>, and frame protection (<code>X-Frame-Options</code> or CSP <code>frame-ancestors</code>). <strong>Fix:</strong> set them in your host's headers config, for example <code>vercel.json</code> or Netlify's <code>_headers</code>.</p>
+            <fieldset class="result"><legend>Your result</legend>
+              <label><input type="radio" name="c6" value="clean"> Clean</label>
+              <label><input type="radio" name="c6" value="leaked"> Missing</label>
+              <label><input type="radio" name="c6" value="unsure"> Not sure</label>
+            </fieldset>
+          </div>
+        </details>
+        <!-- check 7 -->
+        <details class="check">
+          <summary><span class="check-num">7</span> Does an unconfirmed signup reach paid or private features?</summary>
+          <div class="check-body">
+            <p>Sign up with an email you control and don't click the confirmation link. Then try the features that should need a confirmed account or a paid plan.</p>
+            <p><strong>Leaked if</strong> they work. <strong>Fix:</strong> require confirmed emails (in Supabase, turn on "Confirm email") and check the plan on the server for every paid feature.</p>
+            <fieldset class="result"><legend>Your result</legend>
+              <label><input type="radio" name="c7" value="clean"> Clean</label>
+              <label><input type="radio" name="c7" value="leaked"> Leaked</label>
+              <label><input type="radio" name="c7" value="unsure"> Not sure</label>
+            </fieldset>
+          </div>
+        </details>
+
+        <div class="leak-summary" id="leak-summary" role="status" aria-live="polite">
+          <p class="tally"><span data-count="leaked">0</span> leaked <span class="sep" aria-hidden="true">/</span> <span data-count="unsure">0</span> not sure <span class="sep" aria-hidden="true">/</span> <span data-count="clean">0</span> clean <span class="of">of 7</span></p>
+          <p class="verdict" id="leak-verdict">Mark each check to see your result.</p>
+          <button type="button" class="text-link reset" id="leak-reset">Clear my answers</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- PRICE -->
+  <section class="section section-alt" id="price" aria-labelledby="price-title">
+    <div class="wrap price-grid">
+      <div class="section-head">
+        <h2 id="price-title">The price</h2>
+        <p>AEGIS is new, so the first three founders get the full check free. In return: an honest review I can publish, and an anonymized case study. After that it's $149, and if the check finds nothing worth fixing, you don't pay.</p>
+      </div>
+
+      <div class="quote" aria-label="Quote for a founding client">
+        <p class="quote-title">Quote: 72-Hour Launch Check</p>
+        <table>
+          <tbody>
+            <tr><th scope="row">Signed scope and written authorization</th><td>included</td></tr>
+            <tr><th scope="row">Two-account access testing (can B read A?)</th><td>included</td></tr>
+            <tr><th scope="row">API exposure review</th><td>included</td></tr>
+            <tr><th scope="row">Paywall and plan checks on the server</th><td>included</td></tr>
+            <tr><th scope="row">Secret keys, storage and headers</th><td>included</td></tr>
+            <tr><th scope="row">Plain-English report, evidence and full log, in 72 hours</th><td>included</td></tr>
+            <tr><th scope="row">Questions answered by email, plus a call if you need one</th><td>included</td></tr>
+            <tr class="subtotal"><th scope="row">Launch Check</th><td>$149</td></tr>
+            <tr class="discount"><th scope="row">Founding client (first 3 only)</th><td>−$149</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">You pay</th><td>$0</td></tr>
+          </tfoot>
+        </table>
+        <a class="btn btn-block" href="#book">Claim a founding check</a>
+      </div>
+
+      <div class="later">
+        <h3>Optional, after your report</h3>
+        <table>
+          <tbody>
+            <tr><th scope="row">Re-test after you fix</th><td>$49</td></tr>
+            <tr><th scope="row">Fix-with-me call</th><td>$99</td></tr>
+            <tr><th scope="row">Re-check after every deploy</th><td>$79/month</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section class="section" id="book" aria-labelledby="book-title">
+    <div class="wrap book-grid">
+      <div class="section-head">
+        <h2 id="book-title">Request your free check</h2>
+        <p>Tell me about your app. You'll get the scope to review and sign. Nothing is tested until you've signed it.</p>
+        <div class="talk-first">
+          <p>Prefer to ask first? Email me anything. If a call would help, I'll send you a private link to pick a time that suits you.</p>
+          <a class="btn btn-secondary" data-contact-link href="mailto:aegis.launchcheck@gmail.com?subject=Question%20about%20a%20launch%20check">Email a question</a>
+        </div>
+        <p class="fine">The form opens your email app with the details filled in. Nothing is stored on this page.</p>
+      </div>
+      <form class="book-form" id="book-form" novalidate>
+        <div class="field">
+          <label for="f-email">Your email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="f-url">Your app's URL</label>
+          <input id="f-url" name="url" type="url" placeholder="https://" required>
+        </div>
+        <div class="field">
+          <label for="f-stack">Built with</label>
+          <select id="f-stack" name="stack">
+            <option>Lovable</option><option>Bolt</option><option>v0</option><option>Replit</option>
+            <option>Cursor or Claude Code</option><option>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-db">Backend</label>
+          <select id="f-db" name="db">
+            <option>Supabase</option><option>Firebase</option><option>My own API</option><option>Not sure</option>
+          </select>
+        </div>
+        <div class="field field-wide">
+          <label for="f-note">What worries you most? <span class="optional">(optional)</span></label>
+          <textarea id="f-note" name="note" rows="3"></textarea>
+        </div>
+        <label class="consent field-wide"><input type="checkbox" name="owner" required> I own this app or I'm authorized to have it tested.</label>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <button class="btn field-wide" type="submit">Request a free check</button>
+        <p class="form-done" id="form-done" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-wrap">
+      <h2 id="faq-title">Questions founders ask</h2>
+      <div class="faq">
+        <details><summary>Is this a pentest?</summary><p>No. It's a focused launch check for the leaks AI-built apps ship most often: access between users, oversharing APIs, ungated paid features, exposed keys and storage. A full pentest covers more ground and costs much more. You probably need this one first.</p></details>
+        <details><summary>Can we talk before or after the check?</summary><p>Yes, both. It starts by email. If a call would help, before or after the check, I'll send you a private link to pick a time that works for you. If email covers it, we go straight to the check.</p></details>
+        <details><summary>What do I need to give you?</summary><p>Your domains, two test accounts you create (A and B, plus one on the free plan if you have plans), and a time window. No source code, no admin passwords, no database access.</p></details>
+        <details><summary>Can the check break my app?</summary><p>It's read-only, and the scope you sign caps how fast requests are sent. Requests that would write or delete are blocked by the tool before they leave the machine.</p></details>
+        <details><summary>What happens to the evidence?</summary><p>Credentials and secrets are scrubbed automatically before anything is stored. The evidence and the log are yours, and they're delivered with the report.</p></details>
+        <details><summary>What if you find nothing?</summary><p>Then you get a report saying what was tested and how. On a paid check, you don't pay if nothing worth fixing turns up.</p></details>
+        <details><summary>Why are the demos illustrated?</summary><p>The tool's internals stay private, and real clients' data is never shown. The replays use OWASP Juice Shop, a deliberately vulnerable test app, and follow the real workflow step by step.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p class="wordmark">AEGIS</p>
+    <p>Security launch checks for apps built with AI. Read-only. Authorization first. Reports signed by Alae.</p>
+    <p class="fine">Use the Leak Test only on apps you own or are authorized to test.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
