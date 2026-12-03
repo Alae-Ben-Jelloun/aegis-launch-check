@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample report: AEGIS Launch Check</title>
+<meta name="description" content="A sample AEGIS Launch Check report for a fictional app, showing exactly what a founder receives.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ECEEE6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 6v9c0 7.5 5.1 13.2 12 15 6.9-1.8 12-7.5 12-15V6z' fill='%231B2433'/%3E%3Cpath d='m10.5 16 4 4 7-8' fill='none' stroke='%23ECEEE6' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ECEEE6;--paper-deep:#E1E5DA;--ink:#1B2433;--graphite:#5B6472;--rule:#C6CCBF;--signal:#E0563B;--signal-ink:#B23C26;--ok:#2F7F52;--amber:#8A5A00;
+--f-sans:"Archivo",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-sans);font-size:1.0625rem;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem)}
+a{color:inherit;text-underline-offset:3px}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+.banner{background:var(--ink);color:var(--paper);font-size:.9rem;padding:.7rem 0}
+.banner .wrap{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+header.doc{padding:3.5rem 0 2rem;border-bottom:2px solid var(--ink)}
+.kicker{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--graphite)}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:1.02;font-weight:800;font-stretch:112%;margin:.4rem 0 1.2rem}
+h2{font-size:1.55rem;font-weight:750;font-stretch:108%;margin:3rem 0 1rem;padding-top:1rem;border-top:1px solid var(--rule)}
+h3{font-size:1.2rem;margin:0}
+header.doc+h2{border-top:0;margin-top:2rem}
+dl.meta{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1.5rem;margin:0;font-size:.95rem}
+dl.meta dt{color:var(--graphite)}dl.meta dd{margin:0}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin:1.5rem 0}
+.summary div{background:var(--paper);padding:1rem}
+.summary b{display:block;font-size:2rem;line-height:1;font-stretch:115%}
+.summary span{font-size:.85rem;color:var(--graphite)}
+.crit b{color:var(--signal-ink)}.high b{color:var(--signal-ink)}.low b{color:var(--amber)}.clean b{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:650;color:var(--graphite);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.74rem;padding:.12rem .45rem;border:1.5px solid currentColor;border-radius:2px;white-space:nowrap}
+.t-crit{color:var(--signal-ink)}.t-high{color:var(--signal-ink)}.t-low{color:var(--amber)}.t-ok{color:var(--ok)}.t-muted{color:var(--graphite)}
+.finding{border:1px solid var(--rule);background:#F4F5EF;margin:1.4rem 0;padding:1.4rem 1.5rem}
+.finding header{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap;margin-bottom:.8rem}
+.finding .id{font-family:var(--f-mono);color:var(--graphite);font-size:.85rem;margin-right:.6rem}
+.finding h4{margin:1.1rem 0 .3rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--graphite)}
+.finding p{margin:.3rem 0}
+pre{background:#141619;color:#E6E8E1;padding:1rem 1.1rem;overflow-x:auto;font-size:.82rem;line-height:1.55;border-radius:2px;margin:.4rem 0}
+.plain{border-left:3px solid var(--ink);padding:.2rem 0 .2rem 1rem;margin:.6rem 0}
+ul.tight{padding-left:1.2rem;margin:.4rem 0}ul.tight li{margin:.2rem 0}
+.sign{margin:3rem 0 2rem;padding:1.5rem;border:2px solid var(--ink)}
+footer{border-top:1px solid var(--rule);padding:2rem 0 3rem;color:var(--graphite);font-size:.9rem}
+@media (max-width:640px){th,td{padding:.5rem .3rem;font-size:.86rem}.tag{font-size:.66rem;padding:.1rem .3rem}.hide-sm{display:none}.summary{grid-template-columns:repeat(2,1fr)}dl.meta{grid-template-columns:1fr}dl.meta dt{margin-top:.5rem}}
+@media print{.banner{display:none}body{background:#fff}.finding{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="banner"><div class="wrap"><span><strong>Sample report.</strong> "Tidepool Notes" is a fictional app; every finding, ID and hash here is made up to show the format.</span><a href="./">Back to AEGIS</a></div></div>
+
+<main class="wrap">
+<header class="doc">
+  <div class="kicker">AEGIS Launch Check · Report</div>
+  <h1>Tidepool Notes<br>pre-launch check</h1>
+  <dl class="meta">
+    <dt>App</dt><dd>tidepool-notes.example (fictional), built with Lovable on Supabase</dd>
+    <dt>Scope signed</dt><dd>Mon 9:12 UTC, by the founder. Scope ID <span class="mono">tp-2026-a41c</span></dd>
+    <dt>Testing window</dt><dd>Mon 10:00 to Tue 18:00 UTC</dd>
+    <dt>Report delivered</dt><dd>Wed 11:40 UTC, 50 hours after signing</dd>
+    <dt>Method</dt><dd>Read-only. Two test accounts supplied by the founder. Planted test records only.</dd>
+    <dt>Reviewed and signed</dt><dd>Alae, AEGIS</dd>
+  </dl>
+</header>
+
+<h2>The short version</h2>
+<p class="plain">Anyone on the internet can read every user's profile, including email addresses and plan details, without logging in. Your Supabase admin key is in the JavaScript every visitor downloads. Invoices sit in a public storage bucket. Fix F-01 and F-02 <strong>before launch</strong>. Each takes under an hour, and the exact fix is below.</p>
+
+<div class="summary" role="list">
+  <div class="crit" role="listitem"><b>2</b><span>Critical</span></div>
+  <div class="high" role="listitem"><b>2</b><span>High</span></div>
+  <div class="low" role="listitem"><b>1</b><span>Low</span></div>
+  <div class="clean" role="listitem"><b>6</b><span>Checks came back clean</span></div>
+</div>
+
+<table>
+  <thead><tr><th>ID</th><th>Finding</th><th>Severity</th><th>Status</th><th class="hide-sm">Fix effort</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">F-01</td><td>Anyone can read the <code>profiles</code> table without logging in</td><td><span class="tag t-crit">Critical</span></td><td>Confirmed</td><td class="hide-sm">15 min</td></tr>
+    <tr><td class="mono">F-02</td><td>Supabase service_role key shipped in the public JavaScript</td><td><span class="tag t-crit">Critical</span></td><td>Likely</td><td class="hide-sm">45 min</td></tr>
+    <tr><td class="mono">F-03</td><td>Invoices stored in a public bucket</td><td><span class="tag t-high">High</span></td><td>Confirmed</td><td class="hide-sm">30 min</td></tr>
+    <tr><td class="mono">F-04</td><td>User B can open user A's notes by changing the ID</td><td><span class="tag t-high">High</span></td><td>Confirmed</td><td class="hide-sm">20 min</td></tr>
+    <tr><td class="mono">F-05</td><td>Missing browser security headers</td><td><span class="tag t-low">Low</span></td><td>Likely</td><td class="hide-sm">10 min</td></tr>
+  </tbody>
+</table>
+<p style="font-size:.9rem;color:var(--graphite)"><strong>Confirmed</strong> means a planted test record was reproduced by an independent check. <strong>Likely</strong> means strong evidence that we deliberately did not exploit, for example a key we found but never used.</p>
+
+<h2>Findings</h2>
+
+<article class="finding" id="f-01">
+  <header><h3><span class="id">F-01</span>Anyone can read the <code>profiles</code> table</h3><span class="tag t-crit">Critical · Confirmed</span></header>
+  <h4>What this means</h4>
+  <p>Row-level security is switched off on <code>profiles</code>. Your app's public key, which every visitor's browser has, is enough to read every row: names, emails, plan, signup date. No login needed.</p>
+  <h4>How we know</h4>
+  <p>You created a test profile containing the marker we sent you. One read-only request carrying only the public key returned it.</p>
+  <pre>GET /rest/v1/profiles?select=*&amp;limit=1     (public key only, no login)
+→ 200 · 1 row · marker visible: yes
+  columns: created_at, email, full_name, id, plan
+  response sha256 3f9a…c21e (row values not stored)</pre>
+  <h4>Fix</h4>
+  <pre>alter table public.profiles enable row level security;
+create policy "own profile" on public.profiles
+  for select to authenticated using (auth.uid() = id);</pre>
+  <p>Then repeat the request above. You should get <code>[]</code>.</p>
+</article>
+
+<article class="finding" id="f-02">
+  <header><h3><span class="id">F-02</span>Admin key in the public JavaScript</h3><span class="tag t-crit">Critical · Likely</span></header>
+  <h4>What this means</h4>
+  <p>The file <code>/assets/index-8c1f.js</code> contains a Supabase key whose role is <code>service_role</code>. That key ignores every security rule in your database. Anyone who opens DevTools can copy it.</p>
+  <h4>How we know</h4>
+  <pre>GET /assets/index-8c1f.js   → 200 · 412 KB
+  supabase-service-role-jwt   sha256 91be…07d4   length 219
+  supabase-anon-jwt           (public by design, fine)</pre>
+  <p>We did <strong>not</strong> use the key. Only its fingerprint (hash) was kept, so you can match it against your dashboard.</p>
+  <h4>Fix</h4>
+  <ul class="tight">
+    <li>Rotate the key now: Supabase, Project Settings, API. It has already been public.</li>
+    <li>Move the call that needed it (the admin "delete user" button) into an Edge Function, and keep the new key in that function's secrets.</li>
+  </ul>
+</article>
+
+<article class="finding" id="f-03">
+  <header><h3><span class="id">F-03</span>Invoices in a public bucket</h3><span class="tag t-high">High · Confirmed</span></header>
+  <h4>What this means</h4>
+  <p>The <code>invoices</code> bucket is marked <em>Public</em>. Anyone with a file's URL can download it, whatever your storage policies say. Invoice file names follow a pattern, so they can be guessed.</p>
+  <h4>How we know</h4>
+  <pre>GET /storage/v1/bucket                                   → invoices (public: true)
+GET /storage/v1/object/public/invoices/test-invoice.pdf → 200 · marker visible: yes
+  file contents not stored</pre>
+  <h4>Fix</h4>
+  <p>Make the bucket private, add a policy that lets users read only their own folder, and show invoices through short-lived signed URLs.</p>
+</article>
+
+<article class="finding" id="f-04">
+  <header><h3><span class="id">F-04</span>User B can read user A's notes</h3><span class="tag t-high">High · Confirmed</span></header>
+  <h4>What this means</h4>
+  <p>The <code>get-note</code> Edge Function returns any note by ID without checking who is asking. A logged-in user can read anyone's notes by changing the number.</p>
+  <h4>How we know</h4>
+  <pre>account A → GET /functions/v1/get-note?id=A-test-note → 200 · A's marker  (control)
+account B → GET /functions/v1/get-note?id=B-test-note → 200 · B's marker  (control)
+account B → GET /functions/v1/get-note?id=A-test-note → 200 · A's marker  ← should be 403/404</pre>
+  <h4>Fix</h4>
+  <p>Query with the caller's token instead of the service key, so RLS applies, or check <code>note.user_id === user.id</code> before returning.</p>
+</article>
+
+<article class="finding" id="f-05">
+  <header><h3><span class="id">F-05</span>Missing browser security headers</h3><span class="tag t-low">Low · Likely</span></header>
+  <p>Missing: <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options</code>. This won't leak data by itself, but it makes other bugs easier to abuse. Add them in <code>vercel.json</code> or your host's headers file.</p>
+</article>
+
+<h2>Checked and clean</h2>
+<table>
+  <thead><tr><th>Check</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><code>messages</code> table, public key only</td><td><span class="tag t-ok">Denied</span></td></tr>
+    <tr><td><code>notes</code> table, public key only</td><td><span class="tag t-ok">Denied</span></td></tr>
+    <tr><td><code>avatars</code> bucket, private test file</td><td><span class="tag t-ok">Denied</span></td></tr>
+    <tr><td>Admin pages while logged out (<code>/admin</code>, <code>/dashboard</code>)</td><td><span class="tag t-ok">Redirected to login</span></td></tr>
+    <tr><td>Stripe, OpenAI and other server-only keys in the JavaScript</td><td><span class="tag t-ok">None found</span></td></tr>
+    <tr><td>Paid features from a free account, read-only</td><td><span class="tag t-ok">Blocked server-side</span></td></tr>
+  </tbody>
+</table>
+
+<h2>What this check did not cover</h2>
+<ul class="tight">
+  <li>Anything that writes, deletes or pays. Every request was read-only.</li>
+  <li>Pages, tables and endpoints outside the signed scope.</li>
+  <li>Social engineering, load or denial-of-service testing, and your hosting provider's own systems.</li>
+  <li>A clean result means these checks found nothing. It is not a guarantee that the app is secure.</li>
+</ul>
+
+<h2>Evidence and log</h2>
+<p>142 requests, all GET, all inside the signed scope, 0 writes. Every request is in a tamper-evident log (hash-chained; chain verified at delivery). Keys, passwords and response contents were scrubbed before anything was stored. The full log and evidence bundle come with this report.</p>
+
+<h2>Next steps</h2>
+<ol class="tight">
+  <li>Today: rotate the service_role key (F-02) and enable RLS on <code>profiles</code> (F-01).</li>
+  <li>This week: F-03, F-04, F-05.</li>
+  <li>Reply when done. A re-test of these five findings is available for $49.</li>
+</ol>
+
+<div class="sign">
+  <strong>Reviewed and signed: Alae, AEGIS</strong><br>
+  Questions about any finding: reply to the email this report came with. A call can be arranged if it helps.
+</div>
+</main>
+
+<footer><div class="wrap">Sample report for a fictional app. <a href="./">AEGIS Launch Check</a> · Read-only · Authorization first · Never "100% secure"</div></footer>
+</body>
+</html>
